@@ -2,36 +2,52 @@
 // 首页：左重右轻。左边“可放心清理”大数字 + 分类小字 + 主按钮 + 文字链接；右边所扫盘的竖向容量柱。
 // 可点的只有：清理、看看都是什么、设置（标题栏）+ 底栏的主题切换 + 盘名下拉（有不止一个固定盘时，阶段 J）。
 // 一打开就自动扫描 C 盘，扫描时同一个布局显示进度。窄窗口 / 竖屏（阶段 J §3.7）：大数字在上，容量柱横放在下面。
+// 主题 D「山脊」：右侧整块换成山脊线视图（RidgeView，铺满整页，左栏叠在上面），容量柱不显示；
+// 左栏是「清理后可用」大数字 + 清理按钮（直接打开确认弹层）+「先看清单」。WebGL 不可用时退回 A/B/C 的布局（容量柱）。
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import CapacityColumn, { type ColSeg } from "../components/CapacityColumn.vue";
+import RidgeView from "../components/RidgeView.vue";
 import { gbNum } from "../capacity";
 import { CLEAN_CAT_NAME, driveName, interruptedCause, interruptedLine, whenText } from "../labels";
 import { NARROW_QUERY, useMedia } from "../layout";
 import type { DriveInfo } from "../api";
+import { leftColWidth, pickMountains } from "../ridge/model";
+import { glBroken } from "../ridge/state";
 import { elapsedText, filesCount, scanSegs } from "../scanview";
 import { THEMES, setTheme, theme } from "../theme";
 import {
   actEnv,
+  canCheck,
   cancelling,
+  candidates,
+  checkedBytes,
+  checkedGroups,
   doCancel,
   doDismissInterrupted,
+  doPreview,
   doScan,
   drive,
   drives,
+  execPhase,
+  forceAsk,
   goExplore,
   interrupted,
   message,
   page,
   phase,
+  previewBusy,
   progress,
+  report,
   reviewBytes,
   safeByCat,
   safeBytes,
   safeGroups,
   scanFinishedAt,
   scanRoot,
+  selBytes,
   summary,
   switchDrive,
+  toggleGroup,
 } from "../store";
 
 const narrow = useMedia(NARROW_QUERY);
@@ -105,10 +121,104 @@ const foot = computed(() => {
   return { dur: secs >= 60 ? `${Math.floor(secs / 60)} 分 ${secs % 60} 秒` : `${secs} 秒`, when: today ? `今天 ${hm}` : `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${hm}` };
 });
 const expired = computed(() => actEnv.value?.expired_batches ?? 0);
+
+// ── 主题 D「山脊」 ──
+const ridge = computed(() => theme.value === "D" && !glBroken.value);
+/** 山：可清的 = 候选（safe 前 10 / review 前 8），别动的 = top_keep 前 8；扫描中没有山 */
+const mountains = computed(() => (scanning.value || !summary.value ? [] : pickMountains(candidates.value, summary.value.tiers?.top_keep ?? [], canCheck)));
+/** 亮绿：勾选的组 → 算进去的字节 */
+const selMap = computed<Record<string, number>>(() => Object.fromEntries(checkedGroups.value.map((g) => [g.key, selBytes(g)])));
+/** 确认弹层 / 二次确认开着时山脊线停下不画 */
+const ridgePaused = computed(() => !!report.value || execPhase.value !== "idle" || !!forceAsk.value);
+const afterFree = computed(() => free.value + checkedBytes.value);
+const drvLetter = computed(() => /^([A-Za-z]):/.exec(curRoot.value.trim())?.[1]?.toUpperCase() ?? "");
+const drvLine = computed(() => `${drvLetter.value ? `本地磁盘 ${drvLetter.value}:` : "磁盘"} · 共 ${gbNum(total.value)} GB`);
+const leftW = ref(leftColWidth(window.innerWidth));
+function onResize() {
+  leftW.value = leftColWidth(window.innerWidth);
+}
+onMounted(() => window.addEventListener("resize", onResize));
+onBeforeUnmount(() => window.removeEventListener("resize", onResize));
 </script>
 
 <template>
-  <div class="home" :class="{ scanning }">
+  <div class="home" :class="{ scanning, rg: ridge }" :style="ridge ? { '--rg-left': leftW + 'px' } : undefined">
+    <!-- ───── 主题 D「山脊」：山脊线铺满整页，左栏叠在上面（窄窗口：左栏在上，山脊线在下） ───── -->
+    <template v-if="ridge">
+      <RidgeView
+        class="rg-view"
+        :mountains="mountains"
+        :free-bytes="free"
+        :sel="selMap"
+        :paused="ridgePaused"
+        :narrow="narrow"
+        @toggle="toggleGroup"
+      />
+      <section class="rg-left">
+        <div class="rg-drive drv-wrap">
+          <button
+            v-if="canSwitch"
+            class="drv rg-drv"
+            :class="{ open: menu }"
+            aria-haspopup="menu"
+            :aria-expanded="menu"
+            :aria-label="'换盘：' + dname"
+            @click="menu = !menu"
+          >
+            {{ drvLine }}<svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <span v-else class="rg-drv-t">{{ drvLine }}</span>
+          <div v-if="menu" class="drv-menu" role="menu">
+            <button
+              v-for="d in drives"
+              :key="d.root"
+              class="drv-row"
+              :class="{ on: isCur(d) }"
+              role="menuitemradio"
+              :aria-checked="isCur(d)"
+              @click="pick(d)"
+            >
+              <b>{{ driveName(d.root) }}</b><span class="num">剩 {{ gbNum(d.free_bytes) }} GB</span>
+              <svg v-if="isCur(d)" class="i ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>
+            </button>
+          </div>
+        </div>
+        <template v-if="scanning">
+          <div class="rg-metric">正在扫描<span class="num">{{ elapsedText(progress?.elapsed_ms ?? 0) }}</span></div>
+          <div class="rg-num">
+            <span class="num">{{ scanCount.n }}</span><small>{{ scanCount.u }}</small>
+          </div>
+          <div class="rg-actions">
+            <button class="link rg-ghost" :disabled="cancelling" @click="doCancel">{{ cancelling ? "正在取消" : "取消" }}</button>
+          </div>
+        </template>
+        <template v-else-if="summary">
+          <div class="rg-metric">清理后可用</div>
+          <div class="rg-num">
+            <span class="num">{{ gbNum(afterFree) }}</span><small>GB</small>
+          </div>
+          <div class="rg-cap">现在 <b class="num">{{ gbNum(free) }} GB</b></div>
+          <div class="rg-actions">
+            <button class="btn rg-btn" :disabled="checkedBytes <= 0 || previewBusy || execPhase !== 'idle'" @click="doPreview">
+              清理<span class="num">{{ gbNum(checkedBytes) }} GB</span>
+            </button>
+            <button class="link rg-ghost" @click="page = 'cleanup'">先看清单</button>
+          </div>
+        </template>
+        <template v-else>
+          <div class="rg-actions">
+            <button class="btn rg-btn" @click="doScan">重新扫描</button>
+          </div>
+        </template>
+        <div class="rg-legend" aria-hidden="true">
+          <span><i class="sw-line"></i>一条线 = 一层高度</span>
+          <span><i class="sw-line lime"></i>亮绿 · 已选可清</span>
+          <span><i class="d3"><b class="safe"></b><b class="review"></b><b class="keep"></b></i>可清 · 要判断 · 别动</span>
+        </div>
+      </section>
+    </template>
+
+    <template v-else>
     <div class="panel"></div>
     <section class="hero">
       <div class="hero-in">
@@ -196,6 +306,7 @@ const expired = computed(() => actEnv.value?.expired_batches ?? 0);
         />
       </div>
     </section>
+    </template>
 
     <div class="foot">
       <span v-if="interrupted" class="intr">
@@ -370,6 +481,175 @@ const expired = computed(() => actEnv.value?.expired_batches ?? 0);
 .sw-C {
   background: linear-gradient(135deg, #d4f24c 50%, #141412 50%);
   border-color: #141412;
+}
+.sw-D {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 3px, rgba(233, 238, 234, 0.5) 3px 4px) 0 0 / 100% 50% no-repeat,
+    linear-gradient(135deg, #12171a 50%, #d6f24a 50%);
+}
+
+/* ───────── 主题 D「山脊」：左栏叠在山脊线上（尺寸、字号照样稿 body.ridge .left） ───────── */
+.home.rg {
+  --rg-pad: 56px;
+}
+.rg-left {
+  position: absolute;
+  left: 0;
+  top: var(--titlebar);
+  bottom: 0;
+  width: var(--rg-left);
+  padding: 40px 0 0 var(--rg-pad);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 2;
+  /* 空白处让给下面的山脊线（拖动旋转） */
+  pointer-events: none;
+}
+.rg-left > * {
+  pointer-events: auto;
+}
+.rg-drv-t,
+.rg-drv {
+  font-size: 12px;
+  color: var(--ink3);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.rg-drv {
+  margin-left: -8px;
+}
+.rg-drv .chev {
+  width: 14px;
+  height: 14px;
+}
+.rg-metric {
+  margin-top: 28px;
+  font-size: 12.5px;
+  color: var(--ink3);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rg-metric .num {
+  font-size: 12px;
+}
+.rg-num {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.rg-num .num {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 72px;
+  line-height: 0.95;
+  letter-spacing: -2px;
+}
+.rg-num small {
+  margin-left: 8px;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--ink2);
+}
+.scanning .rg-num .num {
+  color: var(--ink3);
+}
+.scanning .rg-num small {
+  font-size: 20px;
+  color: var(--ink3);
+}
+.rg-cap {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink3);
+}
+.rg-cap b {
+  font-weight: var(--w-reg);
+  color: var(--ink2);
+}
+.rg-actions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 46px;
+}
+.rg-btn {
+  height: 46px;
+  padding: 0 26px;
+  border-radius: 23px;
+  font-size: 15px;
+  font-weight: var(--w-semi);
+  gap: 12px;
+}
+.rg-btn .num {
+  font-weight: var(--w-reg);
+  font-size: 17px;
+}
+.rg-ghost {
+  font-size: 13px;
+  font-weight: var(--w-reg);
+  color: var(--ink2);
+  text-decoration-color: var(--ink3);
+  text-underline-offset: 4px;
+}
+.rg-ghost:hover {
+  color: var(--ink);
+}
+.rg-legend {
+  position: absolute;
+  left: var(--rg-pad);
+  bottom: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.rg-legend span {
+  display: flex;
+  align-items: center;
+}
+.rg-legend .sw-line {
+  display: inline-block;
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  margin-right: 10px;
+  border: 1px solid #2a3337;
+  background: repeating-linear-gradient(180deg, #e9eeea 0 1px, transparent 1px 4px) #12171a;
+}
+.rg-legend .sw-line.lime {
+  background: repeating-linear-gradient(180deg, #d6f24a 0 1px, transparent 1px 4px) #12171a;
+}
+.rg-legend .d3 {
+  display: inline-flex;
+  gap: 4px;
+  width: 26px;
+  margin-right: 10px;
+}
+.rg-legend .d3 b {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.rg-legend .d3 .safe {
+  background: #d6f24a;
+}
+.rg-legend .d3 .review {
+  background: #ff8a73;
+}
+.rg-legend .d3 .keep {
+  background: #7c8780;
+}
+.home.rg .foot {
+  left: var(--rg-pad);
+  z-index: 3;
 }
 
 /* ── 上次清理中断：一行小字 + 点开的小卡片 ── */
@@ -874,6 +1154,49 @@ const expired = computed(() => actEnv.value?.expired_batches ?? 0);
     width: 760px;
     height: 520px;
   }
+  /* D 山脊：左栏内容在上，山脊线在下面占满剩余高度（左右铺到窗口边），脚注贴底 */
+  .home.rg {
+    --rg-pad: var(--gutter);
+    gap: 18px;
+    overflow-y: hidden;
+  }
+  .rg-left {
+    order: 1;
+    position: relative;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    padding: 0;
+    flex: none;
+    margin-top: 4px;
+  }
+  .rg-view {
+    order: 2;
+    flex: 1;
+    min-height: 240px;
+    margin: 0 calc(-1 * var(--gutter));
+  }
+  .home.rg .foot {
+    order: 3;
+    margin-top: 0;
+  }
+  .rg-metric {
+    margin-top: 18px;
+  }
+  .rg-num .num {
+    font-size: 60px;
+  }
+  .rg-actions {
+    margin-top: 18px;
+  }
+  .rg-legend {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 18px;
+    font-size: 12px;
+  }
 }
 /* 窄、高度中等（1000×800 这类）：间距收一点，整页不出滚动条 */
 @media (max-width: 1099px) and (max-height: 879px), (max-aspect-ratio: 1/1) and (max-height: 879px) {
@@ -886,6 +1209,12 @@ const expired = computed(() => actEnv.value?.expired_batches ?? 0);
   }
   [data-theme="C"] .hero {
     padding: 26px 40px;
+  }
+}
+/* D 山脊、窄而且不高：图例让位给山脊线 */
+@media (max-width: 1099px) and (max-height: 819px), (max-aspect-ratio: 1/1) and (max-height: 819px) {
+  .rg-legend {
+    display: none;
   }
 }
 /* 窄而且矮（720×640 这类）：收紧上下间距，插画让位 */

@@ -187,16 +187,20 @@ onBeforeUnmount(() => {
 }
 
 /* 深色：底比页面亮一点点 */
-[data-theme="B"] .aic {
+[data-theme="B"] .aic,
+[data-theme="D"] .aic {
   background: rgba(255, 255, 255, 0.045);
   border-color: var(--line);
 }
-[data-theme="B"] .aic.err {
+[data-theme="B"] .aic.err,
+[data-theme="D"] .aic.err {
   background: transparent;
   border-color: var(--line2);
 }
 [data-theme="B"] .aic.err:hover,
-[data-theme="B"] .aic.err.on {
+[data-theme="D"] .aic.err:hover,
+[data-theme="B"] .aic.err.on,
+[data-theme="D"] .aic.err.on {
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -299,7 +303,8 @@ onBeforeUnmount(() => {
 .redo:hover {
   filter: brightness(1.15);
 }
-[data-theme="B"] .redo {
+[data-theme="B"] .redo,
+[data-theme="D"] .redo {
   background: var(--line2);
   color: var(--ink);
 }

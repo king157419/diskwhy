@@ -3,7 +3,9 @@
 // 整条可拖动（data-tauri-drag-region 只对直接标了的元素生效，所以空白处单独标）。
 import { computed } from "vue";
 import { kaiSafe } from "../labels";
-import { execPhase, execStopping, onCloseBlocked, page, type Page } from "../store";
+import { glBroken } from "../ridge/state";
+import { execPhase, execStopping, goExplore, onCloseBlocked, page, phase, summary, type Page } from "../store";
+import { theme } from "../theme";
 
 /** 确认弹层开着：左边（返回 / 设置）不可用，右边的窗口按钮照常可用 */
 defineProps<{ modal?: boolean }>();
@@ -18,6 +20,8 @@ const TITLES: Record<Page, string> = {
 const title = computed(() => TITLES[page.value]);
 /** C 主题的标题字体缺“暂”等字：这种页名整个用界面字体，不在一个词里混两种字体 */
 const uiFont = computed(() => !kaiSafe(title.value));
+/** 「空间分析」小图标：只在主题 D 的山脊首页、扫描完成后出现（A/B/C 和退回容量柱时首页上有文字链接） */
+const exploreIcon = computed(() => page.value === "home" && theme.value === "D" && !glBroken.value && !!summary.value && phase.value !== "scanning");
 
 async function win(action: "min" | "max" | "close") {
   try {
@@ -57,6 +61,10 @@ async function win(action: "min" | "max" | "close") {
       <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>{{ title }}
     </button>
     <div class="tb-spacer" data-tauri-drag-region></div>
+    <!-- 主题 D（山脊）的首页没有「看看都是什么」文字链接：换成设置旁边的一个小图标 -->
+    <button v-if="exploreIcon" class="tb-btn" title="空间分析" aria-label="空间分析" :inert="modal" @click="goExplore">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5" /><path d="M12 3v18" /><path d="M12 11h9" /><path d="M3 15h9" /><path d="M16.5 11v10" /></svg>
+    </button>
     <button v-if="page === 'home'" class="tb-btn" title="设置" aria-label="设置" :inert="modal" @click="page = 'settings'">
       <svg class="i" viewBox="0 0 24 24"><path d="M20 7h-9" /><path d="M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>
     </button>

@@ -371,6 +371,22 @@ h3 {
   border: 2px solid #141412;
   background: linear-gradient(#fff 20%, #d4f24c 20% 45%, #ff8a76 45% 65%, #d6d0c1 65%);
 }
+/* D 山脊：深色底 + 几道发光横线（山脊线），数字柠檬绿 */
+.pv-D {
+  background:
+    radial-gradient(ellipse 60% 40% at 72% 62%, rgba(233, 238, 234, 0.1), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(233, 238, 234, 0.22) 5px 6px),
+    #12171a;
+}
+.pv-D .n {
+  font-family: "Geist", sans-serif;
+  font-weight: 300;
+  color: #d6f24a;
+  text-shadow: 0 0 6px #12171a, 0 0 12px #12171a;
+}
+.pv-D .bar {
+  display: none;
+}
 .nm {
   font-size: var(--fs-sub);
   color: var(--ink2);
@@ -604,7 +620,8 @@ h3 {
   border-color: var(--accent);
   color: #fff;
 }
-[data-theme="B"] .pre.on {
+[data-theme="B"] .pre.on,
+[data-theme="D"] .pre.on {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
@@ -643,10 +660,12 @@ h3 {
   color: inherit;
   background: rgba(255, 255, 255, 0.22);
 }
-[data-theme="B"] .free {
+[data-theme="B"] .free,
+[data-theme="D"] .free {
   background: rgba(255, 255, 255, 0.07);
 }
-[data-theme="B"] .pre.on .free {
+[data-theme="B"] .pre.on .free,
+[data-theme="D"] .pre.on .free {
   color: var(--accent-ink);
   background: rgba(36, 26, 13, 0.14);
 }
@@ -670,10 +689,12 @@ h3 {
   background: transparent;
   box-shadow: inset 0 0 0 1px currentColor;
 }
-[data-theme="B"] .free.paid {
+[data-theme="B"] .free.paid,
+[data-theme="D"] .free.paid {
   background: transparent;
 }
-[data-theme="B"] .pre.on .free.paid {
+[data-theme="B"] .pre.on .free.paid,
+[data-theme="D"] .pre.on .free.paid {
   background: transparent;
 }
 [data-theme="C"] .free.paid,

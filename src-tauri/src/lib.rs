@@ -704,7 +704,7 @@ fn ai_run_now(app: AppHandle) {
 
 // ───────────────────────── 阶段 F：界面偏好 ─────────────────────────
 
-/// 界面偏好。`theme`：A 浅色 / B 深色 / C 趣味；None = 还没选过（前端按系统深浅色给默认值再存）。
+/// 界面偏好。`theme`：A 浅色 / B 深色 / C 趣味 / D 山脊；None = 还没选过（前端按系统深浅色给默认值再存）。
 #[derive(Serialize, serde::Deserialize, Default, Clone)]
 struct UiPrefs {
     #[serde(default)]
@@ -719,7 +719,7 @@ fn ui_prefs_path() -> Option<PathBuf> {
 fn get_ui_prefs() -> UiPrefs {
     let Some(p) = ui_prefs_path() else { return UiPrefs::default() };
     let mut prefs: UiPrefs = std::fs::read_to_string(p).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-    if !matches!(prefs.theme.as_deref(), Some("A" | "B" | "C")) {
+    if !matches!(prefs.theme.as_deref(), Some("A" | "B" | "C" | "D")) {
         prefs.theme = None;
     }
     prefs
@@ -728,7 +728,7 @@ fn get_ui_prefs() -> UiPrefs {
 #[tauri::command]
 fn set_ui_prefs(prefs: UiPrefs) -> Result<(), String> {
     if let Some(t) = prefs.theme.as_deref() {
-        if !matches!(t, "A" | "B" | "C") {
+        if !matches!(t, "A" | "B" | "C" | "D") {
             return Err(format!("不认识的主题：{t}"));
         }
     }

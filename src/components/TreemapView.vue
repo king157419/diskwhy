@@ -1443,37 +1443,49 @@ function headTitle(x: Tile): string | undefined {
   background: #36342f;
 }
 /* B 暖炭：链上用浅色字 + 更亮的中性描边（金色只留给「可放心清理」） */
-[data-theme="B"] .g {
+[data-theme="B"] .g,
+[data-theme="D"] .g {
   background: #1a1612;
   border-color: #2a241e;
 }
-[data-theme="B"] .g:hover {
+[data-theme="B"] .g:hover,
+[data-theme="D"] .g:hover {
   border-color: #4a4037;
 }
-[data-theme="B"] .g.on {
+[data-theme="B"] .g.on,
+[data-theme="D"] .g.on {
   border-color: #6e6358;
 }
 [data-theme="B"] .g.on .gh,
-[data-theme="B"] .gh.out.was-on {
+[data-theme="D"] .g.on .gh,
+[data-theme="B"] .gh.out.was-on,
+[data-theme="D"] .gh.out.was-on {
   background: #221d18;
 }
 /* B：正在看的文件夹 = 浅暖灰实底标题栏、深色字，描边中性灰（选中是浅色 3px 描边，悬停只提亮：三种形式） */
-[data-theme="B"] .g.pk {
+[data-theme="B"] .g.pk,
+[data-theme="D"] .g.pk {
   border-color: #9a8f82;
 }
 [data-theme="B"] .g.pk .gh,
-[data-theme="B"] .gh.out.was-pk {
+[data-theme="D"] .g.pk .gh,
+[data-theme="B"] .gh.out.was-pk,
+[data-theme="D"] .gh.out.was-pk {
   background: #d9cfc1;
   color: #1b1713;
 }
 [data-theme="B"] .g.pk .gh i,
-[data-theme="B"] .gh.out.was-pk i {
+[data-theme="D"] .g.pk .gh i,
+[data-theme="B"] .gh.out.was-pk i,
+[data-theme="D"] .gh.out.was-pk i {
   color: rgba(27, 23, 19, 0.7);
 }
-[data-theme="B"] .g.on .gh:hover {
+[data-theme="B"] .g.on .gh:hover,
+[data-theme="D"] .g.on .gh:hover {
   background: #342d26;
 }
-[data-theme="B"] .g.pk .gh:hover {
+[data-theme="B"] .g.pk .gh:hover,
+[data-theme="D"] .g.pk .gh:hover {
   background: #e6ddd0;
 }
 /* C 卡通：墨线容器。悬停：标题栏垫米色；链上的祖先：8% 墨色浅灰底 + 下面一道墨线；最深那个（pk）：墨黑实底白字 + 3px 墨框 */
@@ -1669,7 +1681,8 @@ function headTitle(x: Tile): string | undefined {
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.75),
     var(--sh);
 }
-[data-theme="B"] .lf.hov {
+[data-theme="B"] .lf.hov,
+[data-theme="D"] .lf.hov {
   filter: brightness(1.22);
   box-shadow: var(--sh);
 }
@@ -1692,7 +1705,8 @@ function headTitle(x: Tile): string | undefined {
     var(--sh);
 }
 /* B：浅色 3px 实线 + 里面一圈暗线 + 轻微内发光、底色提亮 */
-[data-theme="B"] .lf.sel {
+[data-theme="B"] .lf.sel,
+[data-theme="D"] .lf.sel {
   outline-color: #f3ece2;
   filter: brightness(1.12);
   box-shadow:
@@ -1783,7 +1797,8 @@ function headTitle(x: Tile): string | undefined {
     animation: none;
   }
 }
-[data-theme="B"] .tip {
+[data-theme="B"] .tip,
+[data-theme="D"] .tip {
   background: #221d18;
   box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px #3b332b;
 }
@@ -1860,6 +1875,42 @@ function headTitle(x: Tile): string | undefined {
 [data-theme="C"] .tip .t3 .tag.ai {
   min-height: 0;
   border-radius: 999px;
+}
+/* D 山脊：容器、提示卡换成冷灰（其余照 B） */
+[data-theme="D"] .g {
+  background: #151b1e;
+  border-color: #263034;
+}
+[data-theme="D"] .g:hover {
+  border-color: #3c474c;
+}
+[data-theme="D"] .g.on {
+  border-color: #5d6a70;
+}
+[data-theme="D"] .g.on .gh,
+[data-theme="D"] .gh.out.was-on {
+  background: #1c2427;
+}
+[data-theme="D"] .g.pk {
+  border-color: #8c9893;
+}
+[data-theme="D"] .g.pk .gh,
+[data-theme="D"] .gh.out.was-pk {
+  background: #d3dcd6;
+  color: #12171a;
+}
+[data-theme="D"] .g.on .gh:hover {
+  background: #283236;
+}
+[data-theme="D"] .g.pk .gh:hover {
+  background: #e2e9e4;
+}
+[data-theme="D"] .lf.sel {
+  outline-color: #e9eeea;
+}
+[data-theme="D"] .tip {
+  background: #1a2125;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px #2c363a;
 }
 </style>
 
@@ -1947,7 +1998,8 @@ function headTitle(x: Tile): string | undefined {
   opacity: 0.62;
   transition-delay: 90ms;
 }
-[data-theme="B"] .tm-tile.dim:not(.sel, :focus-visible, .lf:hover)::after {
+[data-theme="B"] .tm-tile.dim:not(.sel, :focus-visible, .lf:hover)::after,
+[data-theme="D"] .tm-tile.dim:not(.sel, :focus-visible, .lf:hover)::after {
   opacity: 0.5;
 }
 [data-theme="C"] .tm-tile.dim:not(.sel, :focus-visible, .lf:hover) {
@@ -1986,20 +2038,24 @@ function headTitle(x: Tile): string | undefined {
     repeating-linear-gradient(-45deg, transparent 0 5px, rgba(0, 0, 0, 0.07) 5px 6px),
     var(--keep2);
 }
-[data-theme="B"] .tm-tone.safe {
+[data-theme="B"] .tm-tone.safe,
+[data-theme="D"] .tm-tone.safe {
   background: #e4bc70;
   color: #241a0d;
 }
-[data-theme="B"] .tm-tone.review {
+[data-theme="B"] .tm-tone.review,
+[data-theme="D"] .tm-tone.review {
   background: #d97d62;
   color: #21120c;
 }
-[data-theme="B"] .tm-tone.keep {
+[data-theme="B"] .tm-tone.keep,
+[data-theme="D"] .tm-tone.keep {
   background: #40372f;
   color: var(--ink2);
 }
 /* 「认不出来」：字用 --ink2（以前 --ink3 压在斜纹上几乎看不清），斜纹对比也收一点 */
-[data-theme="B"] .tm-tone.mix {
+[data-theme="B"] .tm-tone.mix,
+[data-theme="D"] .tm-tone.mix {
   background: #2e2823;
   color: var(--ink2);
 }
@@ -2008,10 +2064,12 @@ function headTitle(x: Tile): string | undefined {
 [data-theme="A"] .tm-tone.mix:not(.solid) {
   background: repeating-linear-gradient(135deg, #e2ddd3 0 5px, #cdc6b9 5px 7px) #dcd7cc;
 }
-[data-theme="B"] .tm-tone.mix:not(.solid) {
+[data-theme="B"] .tm-tone.mix:not(.solid),
+[data-theme="D"] .tm-tone.mix:not(.solid) {
   background: repeating-linear-gradient(135deg, #2a241f 0 5px, #3e362e 5px 7px) #302924;
 }
-[data-theme="B"] .tm-tone.na {
+[data-theme="B"] .tm-tone.na,
+[data-theme="D"] .tm-tone.na {
   color: var(--ink2);
   background:
     repeating-linear-gradient(45deg, transparent 0 5px, rgba(255, 255, 255, 0.06) 5px 6px),
@@ -2036,5 +2094,25 @@ function headTitle(x: Tile): string | undefined {
 /* 平块（没有描边）：白色在米色底上像一道缝，改成中灰 */
 [data-theme="C"] .tm-tone.na.flat {
   background: var(--keep);
+}
+/* D 山脊：沿用 B 的深色写法，只把暖棕 / 金色换成样稿的冷灰 + 柠檬绿 */
+[data-theme="D"] .tm-tone.safe {
+  background: #cfe84a;
+  color: #12171a;
+}
+[data-theme="D"] .tm-tone.keep {
+  background: #34403f;
+}
+[data-theme="D"] .tm-tone.mix {
+  background: #263033;
+}
+[data-theme="D"] .tm-tone.mix:not(.solid) {
+  background: repeating-linear-gradient(135deg, #222b2e 0 5px, #36423f 5px 7px) #29332f;
+}
+[data-theme="D"] .tm-tone.na {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 5px, rgba(255, 255, 255, 0.06) 5px 6px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, rgba(255, 255, 255, 0.06) 5px 6px),
+    #1c2427;
 }
 </style>

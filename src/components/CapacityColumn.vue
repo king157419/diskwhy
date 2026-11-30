@@ -186,13 +186,19 @@ const afterAlign = computed(() => ((afterPos.value ?? 0) > length.value / 2 ? "e
   border-radius: 4px;
   overflow: hidden;
 }
-[data-theme="B"] .col {
+[data-theme="B"] .col,
+[data-theme="D"] .col {
   border-radius: 6px;
   overflow: hidden;
 }
 [data-theme="B"] .seg.safe {
   box-shadow: 0 0 40px rgba(235, 196, 122, 0.35);
   background: linear-gradient(180deg, #f1cf8c, #e5b865);
+}
+/* D 山脊（WebGL 不可用时首页退回容量柱）：柠檬绿 */
+[data-theme="D"] .seg.safe {
+  box-shadow: 0 0 40px rgba(214, 242, 74, 0.3);
+  background: linear-gradient(180deg, #e2f775, #d0ec3c);
 }
 [data-theme="C"] .col {
   border: 2px solid #141412;

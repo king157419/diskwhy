@@ -713,7 +713,8 @@ onBeforeUnmount(() => {
   color: var(--bg);
   font-weight: var(--w-semi);
 }
-[data-theme="B"] .seg-t .on {
+[data-theme="B"] .seg-t .on,
+[data-theme="D"] .seg-t .on {
   background: var(--line2);
   color: var(--ink);
 }
@@ -899,10 +900,12 @@ onBeforeUnmount(() => {
   height: 100%;
   background: var(--ink3);
 }
-[data-theme="B"] .li .br {
+[data-theme="B"] .li .br,
+[data-theme="D"] .li .br {
   background: #2a241e;
 }
-[data-theme="B"] .li .br i {
+[data-theme="B"] .li .br i,
+[data-theme="D"] .li .br i {
   background: #7e7468;
 }
 [data-theme="C"] .li .br {

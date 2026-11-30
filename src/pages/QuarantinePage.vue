@@ -152,7 +152,8 @@ function day(unix: number) {
   font-size: 120px;
   line-height: 0.85;
 }
-[data-theme="B"] .big .v {
+[data-theme="B"] .big .v,
+[data-theme="D"] .big .v {
   color: var(--accent);
 }
 .big .u {

@@ -649,7 +649,8 @@ function close() {
     transform: translateY(8px) scale(0.99);
   }
 }
-[data-theme="B"] .modal {
+[data-theme="B"] .modal,
+[data-theme="D"] .modal {
   background: #1e1a15;
 }
 [data-theme="C"] .modal {
@@ -706,7 +707,8 @@ function close() {
   font-weight: var(--w-med);
   font-variation-settings: normal;
 }
-[data-theme="B"] .m-total .v {
+[data-theme="B"] .m-total .v,
+[data-theme="D"] .m-total .v {
   font-weight: 300;
   color: var(--accent);
 }
@@ -838,7 +840,8 @@ function close() {
     transform: translateY(-4px);
   }
 }
-[data-theme="B"] .menu {
+[data-theme="B"] .menu,
+[data-theme="D"] .menu {
   background: #26211b;
 }
 [data-theme="C"] .menu {
@@ -1251,7 +1254,8 @@ function close() {
   font-size: 30px;
   font-weight: var(--w-semi);
 }
-[data-theme="B"] .m-total .v.pct small {
+[data-theme="B"] .m-total .v.pct small,
+[data-theme="D"] .m-total .v.pct small {
   color: #c99b4a;
   font-weight: 300;
 }
@@ -1358,5 +1362,15 @@ function close() {
   .m-total .v {
     font-size: 52px;
   }
+}
+/* D 山脊：沿用 B 的深色写法，只把暖棕 / 金色换成样稿的冷灰 + 柠檬绿 */
+[data-theme="D"] .modal {
+  background: #1a2125;
+}
+[data-theme="D"] .menu {
+  background: #222b2f;
+}
+[data-theme="D"] .m-total .v.pct small {
+  color: #b5cc3e;
 }
 </style>

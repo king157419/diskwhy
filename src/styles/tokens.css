@@ -1,5 +1,6 @@
 /* DiskWhy 阶段 F · 设计令牌：三主题共用一套布局，只换 token 和装饰。
-   主题由 <html data-theme="A|B|C"> 决定（src/theme.ts）：A 浅色·纸本 / B 深色·暖炭 / C 趣味·汽水。
+   主题由 <html data-theme="A|B|C|D"> 决定（src/theme.ts）：A 浅色·纸本 / B 深色·暖炭 / C 趣味·汽水 / D 山脊·夜色山脊线。
+   D 是深色主题：各组件里写给 B 的深色规则都同时写了 [data-theme="D"]，D 只在这里换颜色，首页换成山脊线视图（RidgeView）。
    色板、字体、圆角取自 docs/mockups/v2/theme.css（用户确认过的设计稿）。
    C 主题的 2px 描边和硬投影由 --bw / --shadow-* 吸收：组件统一用这些变量留位置，不给 C 单独写布局。 */
 
@@ -163,6 +164,67 @@
   --hover: rgba(255, 255, 255, 0.035);
   --tag-hard-ink: #1b130d;
   --grain-opacity: 0.045;
+  --grain-blend: normal;
+}
+
+/* ───────── D 山脊 · 夜色山脊线（以 B 为底；颜色取自用户认可的样稿 桂林山水-效果图/ridge2.html 的 body.ridge） ───────── */
+[data-theme="D"] {
+  color-scheme: dark;
+  --bg: #12171a;
+  --surface: #1a2125;
+  --sunk: #0d1113;
+  --line: #232b2f;
+  --line2: #343e43;
+  --ink: #e9eeea;
+  --ink2: #aab3ad;
+  --ink3: #6b766f;
+  --accent: #d6f24a;
+  --accent-ink: #12171a;
+  --accent-hover: #e2f775;
+  --safe: #d6f24a;
+  --safe-soft: rgba(214, 242, 74, 0.12);
+  --safe-label: var(--safe);
+  --review: #ff8a73;
+  --review-soft: rgba(255, 138, 115, 0.12);
+  --review-ink: #ffa896;
+  --review-label: var(--review-ink);
+  --keep: #7c8780;
+  --keep2: #2c3539;
+  --free-line: #343e43;
+  --danger: #ff8a73;
+
+  --display: "Geist", sans-serif;
+  --display-w: 300;
+  --display-track: -0.035em;
+  --display-vs: normal;
+  --heading: var(--ui);
+  --heading-w: var(--w-semi);
+
+  --r: 8px;
+  --r-lg: 12px;
+  --r-pill: 8px;
+  --bw: 1px;
+  --tm-gap: 3px;
+  --tm-r: 4px;
+  --tm-bw: 0px;
+  --tm-shadow: 0px;
+  --tm-g-r: 6px;
+  --tm-g-bw: 1px;
+  --tm-head: 26px;
+  --tm-min: 16px;
+  --tm-min2: 22px;
+  --stroke: var(--line);
+  --shadow: none;
+  --shadow-hard: none;
+  --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --btn-bg: var(--accent);
+  --btn-ink: #12171a;
+  --btn-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 12px 32px -14px rgba(214, 242, 74, 0.5);
+  --overlay: rgba(4, 6, 7, 0.62);
+  --hover: rgba(255, 255, 255, 0.04);
+  --tag-hard-ink: #12171a;
+  /* 不叠噪点：山脊线本身就是细线，噪点会把它弄脏 */
+  --grain-opacity: 0;
   --grain-blend: normal;
 }
 

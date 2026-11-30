@@ -717,7 +717,8 @@ const ck = (s: string) => s === "on";
   font-family: var(--display);
   font-style: italic;
 }
-[data-theme="B"] .bar .big .v {
+[data-theme="B"] .bar .big .v,
+[data-theme="D"] .bar .big .v {
   font-weight: 300;
   color: var(--accent);
 }
@@ -838,12 +839,15 @@ const ck = (s: string) => s === "on";
   .cat.on .sz {
     color: var(--bg);
   }
-  [data-theme="B"] .cat.on {
+  [data-theme="B"] .cat.on,
+  [data-theme="D"] .cat.on {
     background: var(--line2);
     border-color: var(--line2);
   }
   [data-theme="B"] .cat.on .nm,
-  [data-theme="B"] .cat.on .sz {
+  [data-theme="D"] .cat.on .nm,
+  [data-theme="B"] .cat.on .sz,
+  [data-theme="D"] .cat.on .sz {
     color: var(--ink);
   }
   [data-theme="C"] .cat {

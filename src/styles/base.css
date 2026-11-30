@@ -93,7 +93,8 @@ body::after {
 [data-theme="A"] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-[data-theme="B"] body::after {
+[data-theme="B"] body::after,
+[data-theme="D"] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -214,15 +215,18 @@ body::after {
 [data-theme="A"] .cb.on svg {
   stroke: #fff;
 }
-[data-theme="B"] .cb {
+[data-theme="B"] .cb,
+[data-theme="D"] .cb {
   background: transparent;
   border-color: #4a4138;
 }
-[data-theme="B"] .cb.on {
+[data-theme="B"] .cb.on,
+[data-theme="D"] .cb.on {
   background: var(--accent);
   border-color: var(--accent);
 }
-[data-theme="B"] .cb.on svg {
+[data-theme="B"] .cb.on svg,
+[data-theme="D"] .cb.on svg {
   stroke: #241a0d;
 }
 [data-theme="C"] .cb {
@@ -248,7 +252,8 @@ body::after {
   background: var(--ink2);
   border-radius: 1px;
 }
-[data-theme="B"] .cb.part {
+[data-theme="B"] .cb.part,
+[data-theme="D"] .cb.part {
   background: transparent;
 }
 [data-theme="C"] .cb.part::after {
@@ -289,6 +294,9 @@ body::after {
 [data-theme="B"] .dot.safe {
   box-shadow: 0 0 10px rgba(235, 196, 122, 0.6);
 }
+[data-theme="D"] .dot.safe {
+  box-shadow: 0 0 10px rgba(214, 242, 74, 0.45);
+}
 
 .tag {
   display: inline-flex;
@@ -312,7 +320,8 @@ body::after {
   color: var(--ink3);
   background: var(--sunk);
 }
-[data-theme="B"] .tag.plain {
+[data-theme="B"] .tag.plain,
+[data-theme="D"] .tag.plain {
   background: rgba(255, 255, 255, 0.05);
 }
 [data-theme="C"] .tag {
@@ -356,7 +365,8 @@ body::after {
 .tag.ai .ai-star {
   color: var(--ink3);
 }
-[data-theme="B"] .tag.ai {
+[data-theme="B"] .tag.ai,
+[data-theme="D"] .tag.ai {
   border-color: #5a4f44;
 }
 [data-theme="C"] .tag.ai {

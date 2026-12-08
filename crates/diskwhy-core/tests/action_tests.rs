@@ -401,7 +401,7 @@ fn tier_gate_rejects_keep_unknown_llm_and_tool_only() {
     assert!(by("keep").entries.is_empty() && by("mystery").entries.is_empty());
     // AI 推测：解释来源是 Llm → 拒绝（即使模型说得再肯定）
     let e = diskwhy_core::explain::llm::to_explanation(
-        diskwhy_core::explain::llm::LlmAnswer { what: "缓存".into(), owner: "x".into(), why: "".into(), lose: "".into(), confidence: 1.0 },
+        diskwhy_core::explain::llm::LlmAnswer { what: "缓存".into(), owner: "x".into(), why: "".into(), lose: "".into(), confidence: 1.0, ..Default::default() },
         "fake-model",
         100,
     );

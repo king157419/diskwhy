@@ -137,6 +137,74 @@ impl LlmSettings {
     }
 }
 
+// ───────────────────────── 服务商预设（命令行 `diskwhy-cli setup` 用） ─────────────────────────
+
+/// 一家服务商的预设：地址、默认模型、备用模型（默认模型被下线 / 不认时依次试）、拿密钥的页面。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProviderPreset {
+    /// 命令行里的名字（`--provider glm`）。
+    pub id: &'static str,
+    /// 给人看的名字。
+    pub name: &'static str,
+    pub base_url: &'static str,
+    pub model: &'static str,
+    pub fallback_models: &'static [&'static str],
+    pub key_url: &'static str,
+    /// 一句话说明（价格 / 免费额度）。
+    pub note: &'static str,
+}
+
+/// 服务商预设。**和界面的设置页（`src/pages/SettingsPage.vue` 的 PRESETS）是同一份数据**，那边的注释写了每一项核对的来源
+/// （2026-10-12 按各家官方页面核对）；改这里时那边一起改。关思考 / JSON 输出的参数不用写在这里：[`provider_extras`] 按域名自动加。
+/// 本机 Ollama、OpenAI 等没有预设，用 `--provider custom --base-url … --model …`。
+pub const PROVIDER_PRESETS: &[ProviderPreset] = &[
+    ProviderPreset {
+        id: "glm",
+        name: "智谱 GLM（免费）",
+        base_url: "https://open.bigmodel.cn/api/paas/v4",
+        model: "glm-4.7-flash",
+        fallback_models: &["glm-4-flash-250414"],
+        key_url: "https://bigmodel.cn/usercenter/proj-mgmt/apikeys",
+        note: "永久免费，手机号注册，不用实名、不用绑卡",
+    },
+    ProviderPreset {
+        id: "qwen",
+        name: "阿里百炼 通义千问",
+        base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        model: "qwen-flash",
+        fallback_models: &[],
+        key_url: "https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key",
+        note: "很便宜，新用户有 90 天免费额度",
+    },
+    ProviderPreset {
+        id: "deepseek",
+        name: "DeepSeek",
+        base_url: "https://api.deepseek.com",
+        model: "deepseek-flash",
+        fallback_models: &[],
+        key_url: "https://platform.deepseek.com/api_keys",
+        note: "按量付费，要先充值",
+    },
+];
+
+/// 按 `--provider` 的名字找预设（大小写不敏感；`zhipu` / `bigmodel` 也算 glm，`dashscope` / `bailian` 也算 qwen）。
+pub fn preset_by_id(id: &str) -> Option<&'static ProviderPreset> {
+    let id = id.trim().to_ascii_lowercase();
+    let id = match id.as_str() {
+        "zhipu" | "bigmodel" | "glm-free" => "glm",
+        "dashscope" | "bailian" | "aliyun" | "tongyi" => "qwen",
+        other => other,
+    };
+    PROVIDER_PRESETS.iter().find(|p| p.id == id)
+}
+
+/// 这个地址是哪个预设（比较时忽略结尾的 `/` 和 `/chat/completions`、大小写）。
+pub fn preset_for_url(base_url: &str) -> Option<&'static ProviderPreset> {
+    let norm = |u: &str| u.trim().trim_end_matches('/').trim_end_matches("/chat/completions").trim_end_matches('/').to_ascii_lowercase();
+    let b = norm(base_url);
+    PROVIDER_PRESETS.iter().find(|p| norm(p.base_url) == b)
+}
+
 /// 发给模型的全部信息。结构体里没有任何“文件内容”字段——测试会序列化后逐项检查。
 #[derive(Debug, Clone, Serialize)]
 pub struct LlmInput {
@@ -312,16 +380,27 @@ fn merge_into(body: &mut serde_json::Value, extras: serde_json::Map<String, serd
 /// OpenAI 的 GPT-5 系推理模型也只接受默认 temperature、且不认 `max_tokens`。各家默认值都能用，
 /// 所以干脆一个采样参数都不发。万一将来有人加回来，[`chat`] 遇到点名这些参数的 400 会去掉再试。
 pub fn build_request_body(base_url: &str, model: &str, input: &LlmInput) -> serde_json::Value {
+    build_request_body_opts(base_url, model, input, false)
+}
+
+/// 命令行（`diskwhy-cli scan / auto`）额外要的一个字段：AI 觉得能不能删。界面不用它（界面的请求体和以前一模一样）。
+/// 这只是 AI 的意见：档位不变、永远不会因此变成可清理（见 `ai_store` 的铁律）。
+pub const OPINION_PROMPT_EXTRA: &str = "另外，在同一个 JSON 对象里再加一个字段 \"delete\"，只能是 \"yes\"、\"no\"、\"unsure\" 之一：\
+yes = 删了不会丢用户自己的东西、软件会自己重新生成或重新下载；no = 删了会丢数据、坏掉软件或系统；unsure = 拿不准。拿不准就写 unsure。";
+
+/// 同 [`build_request_body`]；`opinion = true` 时系统提示词末尾加上 [`OPINION_PROMPT_EXTRA`]（要 AI 多回一个 `delete` 字段）。
+pub fn build_request_body_opts(base_url: &str, model: &str, input: &LlmInput, opinion: bool) -> serde_json::Value {
     let user = format!(
         "请推断下面这个{}是什么（这是推断，不是确认），只回一个 json 对象：\n{}",
         input.kind,
         serde_json::to_string_pretty(input).unwrap_or_default()
     );
+    let system = if opinion { format!("{SYSTEM_PROMPT}{OPINION_PROMPT_EXTRA}") } else { SYSTEM_PROMPT.to_string() };
     let mut b = serde_json::json!({
         "model": model,
         "stream": false,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": user}
         ]
     });
@@ -363,6 +442,29 @@ pub struct LlmAnswer {
     pub why: String,
     pub lose: String,
     pub confidence: f32,
+    /// 能不能删的意见（只有命令行要了才有，见 [`OPINION_PROMPT_EXTRA`]）：`yes` / `no` / `unsure`，没回答为空。
+    pub delete: String,
+}
+
+/// AI 回的 `delete` 字段 → `yes` / `no` / `unsure`（空 = 没回答）。也认 true / false、“可以”“不建议”之类的中文。
+pub fn normalize_delete(s: &str) -> String {
+    let t = s.trim().trim_matches(|c| c == '"' || c == '\'').trim().to_lowercase();
+    if t.is_empty() || t == "null" {
+        return String::new();
+    }
+    // “不确定”“拿不准”也以“不”开头 / 含“不”：先认它们
+    let unsure = ["unsure", "unknown", "maybe", "不确定", "不知道", "拿不准", "说不准", "不好说", "看情况"];
+    let no = ["no", "false", "否", "不", "不能", "不可以", "不建议", "不要", "不行", "不可"];
+    let yes = ["yes", "true", "是", "能", "可以", "可", "建议", "可删", "safe", "ok"];
+    if unsure.iter().any(|w| t.starts_with(w)) {
+        "unsure".into()
+    } else if no.iter().any(|w| t == *w) || t.starts_with("不") || t.starts_with("no") {
+        "no".into()
+    } else if yes.iter().any(|w| t == *w) || t.starts_with("yes") || t.starts_with("可以") {
+        "yes".into()
+    } else {
+        "unsure".into()
+    }
 }
 
 /// 去掉推理模型的思考段：`<think>…</think>`（本机 Ollama 的 qwen3 / deepseek-r1 会放在 content 里）。
@@ -426,6 +528,7 @@ fn answer_from_value(v: &serde_json::Value) -> Option<LlmAnswer> {
         why: lenient_str(o, "why"),
         lose: lenient_str(o, "lose"),
         confidence: lenient_confidence(o.get("confidence")),
+        delete: normalize_delete(&lenient_str(o, "delete")),
     })
 }
 
@@ -777,11 +880,16 @@ pub fn ask_note(t: &Target, ctx: &ExplainCtx) -> Result<AiNote, AskError> {
 
 /// 同 [`ask_note`]，但要发的信息已经从扫描树里取好了（界面壳先取信息、放开扫描树，再慢慢等网络）。
 pub fn ask_input(input: &LlmInput, size: u64, settings: &LlmSettings, timeout: Duration) -> Result<AiNote, AskError> {
+    ask_input_opts(input, size, settings, timeout, false)
+}
+
+/// 同 [`ask_input`]；`opinion = true` 时还要 AI 说能不能删（[`OPINION_PROMPT_EXTRA`]，存进 `AiNote.delete`；命令行用）。
+pub fn ask_input_opts(input: &LlmInput, size: u64, settings: &LlmSettings, timeout: Duration, opinion: bool) -> Result<AiNote, AskError> {
     if !settings.usable() {
         return Err(settings.unusable_error());
     }
     let model = settings.model.trim();
-    let body = build_request_body(&settings.base_url, model, input);
+    let body = build_request_body_opts(&settings.base_url, model, input, opinion);
     let content = chat(settings, &body, timeout)?;
     let a = parse_answer(&content).map_err(|e| AskError::item(MSG_BAD_ANSWER, e))?;
     Ok(to_note(a, model, size))
@@ -824,6 +932,7 @@ pub fn to_note(a: LlmAnswer, model: &str, size: u64) -> AiNote {
         model: model.to_string(),
         at: today(),
         size,
+        delete: normalize_delete(&a.delete),
     }
 }
 
@@ -831,7 +940,7 @@ pub fn to_note(a: LlmAnswer, model: &str, size: u64) -> AiNote {
 pub fn ask(t: &Target, ctx: &ExplainCtx) -> Result<Explanation, String> {
     let note = ask_note(t, ctx).map_err(|e| e.detailed())?;
     let _ = ctx.ai.put(t.path, note.clone());
-    let a = LlmAnswer { what: note.what, owner: note.owner, why: note.why, lose: note.lose, confidence: note.confidence };
+    let a = LlmAnswer { what: note.what, owner: note.owner, why: note.why, lose: note.lose, confidence: note.confidence, delete: note.delete };
     Ok(to_explanation(a, &note.model, t.node.allocated))
 }
 

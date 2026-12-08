@@ -1,0 +1,5 @@
+# 由 scripts/prepare-npm.mjs 在打包前生成，不提交
+vendor/
+skill/
+LICENSE
+*.tgz

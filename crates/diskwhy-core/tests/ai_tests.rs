@@ -172,6 +172,7 @@ fn note(what: &str) -> AiNote {
         model: "glm-4.7-flash".into(),
         at: "2026-10-11".into(),
         size: 123,
+        delete: String::new(),
     }
 }
 

@@ -13,3 +13,11 @@ path = "src/main.rs"
 diskwhy-core = { path = "../diskwhy-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+# 不带参数在终端里运行时的全屏「一问一答」界面（src/tui/）。版本钉死：API 照 docs.rs 上这两个版本写的。
+ratatui = { version = "=0.30.2", default-features = false, features = ["crossterm_0_29", "std"] }
+crossterm = "=0.29.0"
+unicode-width = "=0.2.3"
+
+[target.'cfg(windows)'.dependencies]
+# setup 粘贴密钥时关掉控制台回显（SetConsoleMode）。windows-sys 已经是 workspace 依赖。
+windows-sys = { workspace = true, features = ["Win32_System_Console"] }

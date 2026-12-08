@@ -1223,7 +1223,8 @@ fn every_review_rule_has_lose_kind() {
     // 72 条原有 review 规则 + 阶段 F 新增的 C:\tmp / C:\Temp / C:\AMD 三条；
     // “旧版本”规则（keep_latest）把 codex-runtimes-previous 从 review 改成了 safe（正在用的版本另外当 keep）
     // 缓存复查（2026-11）：wechat-radium、yarn-berry-cache 新增，chromium-generic-sw-cache 从 safe 降成 review
-    assert_eq!(n, 77, "review 规则条数变了：{n}");
+    // 自动优化（2026-12）：claude-sessions-manualbak 新增（Claude 会话备份，留最新 3 份）
+    assert_eq!(n, 78, "review 规则条数变了：{n}");
     // 抽查几条 README 里的例子
     let k = |id: &str| ctx.rules.by_id(id).and_then(|r| r.lose_kind);
     assert_eq!(k("recycle-bin"), Some(LoseKind::Irreversible));
@@ -1497,7 +1498,7 @@ fn every_review_rule_has_short_concrete_tag() {
             assert!(r.lose_short.as_deref().is_some_and(|s| !s.trim().is_empty()), "review 规则 {} 没有 lose_short", r.id);
         }
     }
-    assert_eq!(n, 77); // 旧版本规则 -1；缓存复查 +3（wechat-radium、yarn-berry-cache 新增，chromium-generic-sw-cache 降档）
+    assert_eq!(n, 78); // 旧版本规则 -1；缓存复查 +3（wechat-radium、yarn-berry-cache 新增，chromium-generic-sw-cache 降档）；自动优化 +1（claude-sessions-manualbak）
     let s = |id: &str| ctx.rules.by_id(id).and_then(|r| r.lose_short.clone()).unwrap_or_default();
     assert_eq!(s("hiberfil"), "不能休眠");
     assert_eq!(s("windows-old"), "不能退回旧系统");

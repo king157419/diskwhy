@@ -39,6 +39,10 @@ pub struct AiNote {
     pub at: String,
     /// 问的时候它占多少（allocated 字节）。
     pub size: u64,
+    /// AI 觉得能不能删：`yes` / `no` / `unsure`；没问这个（界面的自动识别 / 手动“问 AI”）为空、不写进缓存文件。
+    /// 只有命令行（`diskwhy-cli scan / auto`）会要这个意见（`llm::OPINION_PROMPT_EXTRA`）。**只是意见**：档位不变，永远不会因此变成可清理。
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub delete: String,
 }
 
 /// 缓存最多记多少条（超过时按 `at` 丢最旧的；同一天的先丢小的）。

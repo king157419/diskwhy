@@ -1,0 +1,93 @@
+# 发版：推一个 v 开头的 tag（例如 git tag v0.2.0 && git push origin v0.2.0）就会
+#   1) 在 Windows 上编译命令行 diskwhy-cli.exe，发布 npm 包 diskwhy（npm i -g diskwhy）；
+#   2) 编译桌面版 DiskWhy.exe；
+#   3) 把两个 exe 挂到 GitHub Release 上。
+# 需要在仓库 Settings → Secrets and variables → Actions 里加一个 NPM_TOKEN（npm 网站 → Access Tokens → Automation/Granular，能发布 diskwhy 这个包）。
+# 手动运行（Actions 页面 → Run workflow）只编译和打包，不发布，用来试流程。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 创建 Release、上传 exe
+  id-token: write   # npm provenance（证明包是这个仓库编出来的）
+
+jobs:
+  cli:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: 编译命令行
+        run: cargo build -p diskwhy-cli --release
+
+      - name: 准备 npm 包
+        shell: pwsh
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "" }
+          if ($ver) { node scripts/prepare-npm.mjs --version $ver } else { node scripts/prepare-npm.mjs }
+
+      - name: 自检（装好的包能跑起来）
+        shell: pwsh
+        working-directory: npm
+        run: |
+          npm pack
+          $tgz = Get-ChildItem diskwhy-*.tgz | Select-Object -First 1
+          npm i -g $tgz.FullName
+          diskwhy --help | Select-Object -First 5
+
+      - name: 发布到 npm
+        if: github.ref_type == 'tag'
+        working-directory: npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diskwhy-cli
+          path: target/release/diskwhy-cli.exe
+
+  gui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: 编译桌面版
+        run: npx tauri build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiskWhy
+          path: target/release/diskwhy.exe
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [cli, gui]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: 改名
+        run: |
+          mkdir -p dist
+          cp out/diskwhy-cli/diskwhy-cli.exe dist/diskwhy-cli.exe
+          cp out/DiskWhy/diskwhy.exe dist/DiskWhy.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          generate_release_notes: true

@@ -80,6 +80,27 @@ refs = ["https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-b
 verified_on = "2026-09-24"
 
 [[rule]]
+id = "claude-sessions-manualbak"
+owner = "Claude 桌面版（Anthropic）"
+category = "userdata"
+tier = "review"
+kind = "dir"
+keep_latest = 3
+lose_kind = "irreversible"
+lose_short = "旧备份没了"
+match = [
+  '%APPDATA%\Claude\claude-code-sessions.manualbak.*',
+  '%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\claude-code-sessions.manualbak.*',
+]
+what = "Claude 桌面版留下的 Claude Code 会话列表备份（claude-code-sessions.manualbak.*）"
+why = "Claude 桌面版在旁边的 claude-code-sessions 里记它的 Claude Code 会话列表；每个 claude-code-sessions.manualbak.<编号> 是某一次留下的一整份备份，它自己不清理。2026-12 在一台电脑上看到悄悄攒了 989 份、共 12.5 GB。名字最新的 3 份（和最近改过的那份）先留着，万一要回退"
+lose = "删的是旧备份，正在用的 claude-code-sessions 不受影响；删了就不能再拿这些旧备份恢复当时的会话列表。Anthropic 没有公开说明这些备份，以上是按文件夹名和实际现象推断的。"
+how = "delete"
+how_detail = "先完全退出 Claude 桌面版，再删旧的 manualbak 文件夹（DiskWhy 留下最新的 3 份）。用 DiskWhy 清理时它们进回收站或暂存区，不会直接删掉。"
+refs = []
+verified_on = "2026-12-04"
+
+[[rule]]
 id = "claude-code-data"
 owner = "Claude Code（Anthropic 命令行工具）"
 category = "userdata"

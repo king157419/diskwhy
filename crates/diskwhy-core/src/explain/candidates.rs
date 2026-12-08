@@ -170,6 +170,7 @@ const RULE_LABELS: &[(&str, &str)] = &[
     ("visual-studio-package-cache", "VS 安装包"),
     ("claude-desktop-vm", "Claude 工作区"),
     ("claude-desktop-data", "Claude 桌面数据"),
+    ("claude-sessions-manualbak", "Claude 会话备份"),
     ("claude-code-data", "Claude Code 数据"),
     ("codex-cli-data", "Codex 数据"),
     ("office-file-cache", "Office 文件缓存"),

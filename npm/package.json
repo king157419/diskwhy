@@ -1,0 +1,45 @@
+{
+  "name": "diskwhy",
+  "version": "0.1.0",
+  "description": "C 盘满了？一句话扫描、解释、安全清理 Windows 系统盘；规则认不出的交给大模型，还能每天在后台自动优化。Safe C: drive cleaner CLI for Windows, built for AI agents.",
+  "keywords": [
+    "windows",
+    "disk",
+    "cleanup",
+    "c-drive",
+    "disk-space",
+    "cli",
+    "agent",
+    "claude-code",
+    "codex"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/king157419/diskwhy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/king157419/diskwhy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/king157419/diskwhy/issues"
+  },
+  "bin": {
+    "diskwhy": "bin/diskwhy.js"
+  },
+  "files": [
+    "bin/",
+    "vendor/diskwhy-cli.exe",
+    "skill/",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "engines": {
+    "node": ">=16"
+  }
+}
